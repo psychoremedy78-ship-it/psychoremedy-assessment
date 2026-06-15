@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychoremedy — Clinical Hypnosis Assessment</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --navy:   #0D1B2A;
+    --navy2:  #060E18;
+    --teal:   #006D77;
+    --teallt: #83C5BE;
+    --gold:   #C9A84C;
+    --gold2:  #E8C66A;
+    --white:  #FFFFFF;
+    --offwht: #F0F6F7;
+    --lgray:  #CBD5E1;
+    --dgray:  #475569;
+    --red:    #C0392B;
+    --green:  #007A5E;
+    --purple: #6B3FA0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy2);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── AMBIENT BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(0,109,119,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ── HEADER ── */
+  .top-bar {
+    background: rgba(6,14,24,0.95);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--white); }
+  .brand-tag { font-size: 9px; color: var(--teallt); letter-spacing: 1px; }
+  .timer-display {
+    background: rgba(201,168,76,0.1);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Inter', monospace;
+  }
+  .timer-label { font-size: 9px; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+  .timer-value { font-size: 20px; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+  .timer-display.urgent { border-color: var(--red); background: rgba(192,57,43,0.1); }
+  .timer-display.urgent .timer-value,
+  .timer-display.urgent .timer-label { color: var(--red); }
+
+  /* ── WELCOME SCREEN ── */
+  .welcome-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    text-align: center;
+  }
+  .welcome-badge {
+    display: inline-block;
+    background: rgba(0,109,119,0.15);
+    border: 1px solid rgba(0,109,119,0.4);
+    border-radius: 20px;
+    padding: 5px 18px;
+    font-size: 10px;
+    color: var(--teallt);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .welcome-title {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .welcome-title .gold { color: var(--gold); }
+  .welcome-title .teal { color: var(--teallt); }
+  .welcome-sub {
+    font-size: 13px;
+    color: var(--lgray);
+    margin-bottom: 40px;
+    font-style: italic;
+    font-family: 'EB Garamond', serif;
+  }
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .stat-pill .num { font-size: 24px; font-weight: 700; color: var(--teallt); display: block; }
+  .stat-pill .lbl { font-size: 9px; color: var(--dgray); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; display: block; }
+  .stat-pill.gold-stat .num { color: var(--gold); }
+  .stat-pill.green-stat .num { color: #6EE7B7; }
+
+  /* Student form */
+  .student-form { text-align: left; margin-bottom: 28px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--teallt);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .form-group input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--teal); }
+  .form-group input::placeholder { color: var(--dgray); }
+
+  .rules-box {
+    background: rgba(0,109,119,0.08);
+    border: 1px solid rgba(0,109,119,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: left;
+    margin-bottom: 28px;
+  }
+  .rules-box h3 { font-size: 11px; color: var(--teallt); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .rules-box li { font-size: 11px; color: var(--lgray); line-height: 1.7; margin-left: 16px; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), #005a63);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,109,119,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #a8870a);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(201,168,76,0.35); }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lgray);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--teallt); color: var(--teallt); }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-wrap {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* Progress */
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 10px; color: var(--dgray); }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Section divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-divider .sdline { flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+  .section-divider .sdlabel {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Question card */
+  .q-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .q-card.answered { border-color: rgba(0,109,119,0.3); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .q-badge {
+    background: var(--teal);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .q-badge.short { background: var(--gold); color: var(--navy); }
+  .q-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--white);
+  }
+
+  /* MCQ options */
+  .options-grid { display: grid; gap: 8px; }
+  .opt-btn {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 11px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    color: var(--lgray);
+    font-size: 12.5px;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: rgba(0,109,119,0.12);
+    border-color: rgba(0,109,119,0.4);
+    color: var(--white);
+  }
+  .opt-btn.selected {
+    background: rgba(0,109,119,0.15);
+    border-color: var(--teal);
+    color: var(--white);
+  }
+  .opt-btn.correct {
+    background: rgba(0,122,94,0.15);
+    border-color: var(--green);
+    color: #6EE7B7;
+  }
+  .opt-btn.wrong {
+    background: rgba(192,57,43,0.12);
+    border-color: var(--red);
+    color: #FCA5A5;
+  }
+  .opt-letter {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Short answer */
+  .short-ans-wrap textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .short-ans-wrap textarea:focus { border-color: var(--teal); }
+  .short-ans-wrap textarea::placeholder { color: var(--dgray); }
+  .marks-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 9px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  /* Nav */
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-counter { font-size: 12px; color: var(--dgray); }
+
+  /* ── RESULT SCREEN ── */
+  .result-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+    text-align: center;
+  }
+  .score-ring-wrap {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 32px;
+  }
+  .score-ring-wrap svg { transform: rotate(-90deg); }
+  .score-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-pct { font-size: 32px; font-weight: 700; }
+  .score-lbl { font-size: 10px; color: var(--dgray); letter-spacing: 1px; }
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 30px;
+    padding: 8px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .result-pass     { background: rgba(0,122,94,0.15); border: 2px solid var(--green); color: #6EE7B7; }
+  .result-merit    { background: rgba(0,109,119,0.15); border: 2px solid var(--teal);  color: var(--teallt); }
+  .result-dist     { background: rgba(201,168,76,0.15); border: 2px solid var(--gold);  color: var(--gold); }
+  .result-fail     { background: rgba(192,57,43,0.12); border: 2px solid var(--red);   color: #FCA5A5; }
+  .result-title {
+    font-family: 'EB Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .result-msg { font-size: 13px; color: var(--lgray); margin-bottom: 32px; line-height: 1.7; }
+
+  /* Breakdown */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .bk-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .bk-card .bv { font-size: 22px; font-weight: 700; display: block; margin-bottom: 3px; }
+  .bk-card .bl { font-size: 9px; color: var(--dgray); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Answers review */
+  .review-toggle {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 11px;
+    color: var(--lgray);
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: all 0.2s;
+  }
+  .review-toggle:hover { border-color: var(--teallt); color: var(--teallt); }
+  .review-section { display: none; text-align: left; margin-bottom: 28px; }
+  .review-section.open { display: block; }
+  .review-item {
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-left: 3px solid transparent;
+    font-size: 11.5px;
+  }
+  .review-item.ri-correct { border-left-color: var(--green); }
+  .review-item.ri-wrong   { border-left-color: var(--red); }
+  .review-item.ri-short   { border-left-color: var(--gold); }
+  .review-q { font-weight: 600; color: var(--white); margin-bottom: 4px; }
+  .review-a { color: var(--lgray); }
+  .review-a .ca { color: #6EE7B7; }
+  .review-a .wa { color: #FCA5A5; text-decoration: line-through; }
+
+  /* ── CERTIFICATE ── */
+  .cert-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 24px 60px;
+  }
+  .certificate {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    color: var(--navy);
+  }
+  .cert-top { background: var(--navy); padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; }
+  .cert-top .ctitle { font-size: 13px; font-weight: 700; color: white; letter-spacing: 2px; }
+  .cert-top .csub { font-size: 9px; color: var(--teallt); }
+  .cert-gold-bar { height: 4px; background: linear-gradient(90deg, var(--teal), var(--gold), var(--teal)); }
+  .cert-body { padding: 32px; text-align: center; }
+  .cert-logo { font-size: 11px; font-weight: 700; color: var(--teal); letter-spacing: 3px; margin-bottom: 6px; }
+  .cert-org { font-size: 9px; color: var(--dgray); margin-bottom: 20px; }
+  .cert-certifies { font-size: 11px; color: var(--dgray); margin-bottom: 8px; font-family: 'EB Garamond', serif; font-style: italic; }
+  .cert-name { font-family: 'EB Garamond', serif; font-size: 32px; font-weight: 600; color: var(--navy); border-bottom: 1.5px solid var(--gold); display: inline-block; padding-bottom: 4px; margin-bottom: 12px; }
+  .cert-desc { font-size: 11px; color: var(--dgray); margin-bottom: 6px; }
+  .cert-course { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .cert-details { font-size: 10px; color: var(--dgray); margin-bottom: 20px; }
+  .cert-level { display: inline-block; border: 2px solid var(--gold); border-radius: 6px; padding: 6px 20px; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 20px; }
+  .cert-score-line { font-size: 11px; color: var(--dgray); margin-bottom: 24px; }
+  .cert-sig-row { display: flex; justify-content: center; gap: 60px; margin-bottom: 16px; }
+  .cert-sig { text-align: center; }
+  .cert-sig-line { width: 140px; height: 1px; background: var(--navy); margin: 0 auto 5px; }
+  .cert-sig-name { font-size: 10.5px; font-weight: 600; color: var(--navy); }
+  .cert-sig-title { font-size: 9px; color: var(--dgray); }
+  .cert-footer { background: var(--navy); padding: 10px 32px; display: flex; justify-content: space-between; align-items: center; }
+  .cert-footer span { font-size: 9px; color: var(--dgray); }
+  .cert-seal {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 3px solid var(--gold);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 7px; font-weight: 800;
+    color: var(--gold); text-align: center;
+    letter-spacing: 0.5px; line-height: 1.3;
+  }
+  .print-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .breakdown-grid { grid-template-columns: 1fr 1fr; }
+    .cert-sig-row { gap: 30px; }
+    .cert-body { padding: 24px 20px; }
+    .timer-value { font-size: 16px; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.4s ease forwards; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .pulse { animation: pulse 1s ease infinite; }
+
+  /* ── UTILS ── */
+  .gold { color: var(--gold); }
+  .teal { color: var(--teallt); }
+  .hidden { display: none !important; }
+  hr.divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 24px 0; }
+
+  /* Print styles */
+  @media print {
+    body { background: white; }
+    .top-bar, .print-bar, .result-wrap, #quiz, #welcome { display: none !important; }
+    .certificate { box-shadow: none; }
+    .cert-wrap { padding: 0; }
+    #result.active #certificate-screen { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar" id="topBar">
+  <div class="brand">
+    <div>
+      <div class="brand-name">PSYCHOREMEDY</div>
+      <div class="brand-tag">Clinical Hypnotherapy Certification</div>
+    </div>
+  </div>
+  <div class="timer-display hidden" id="timerBox">
+    <div>
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer-value" id="timerVal">45:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 1 — WELCOME
+══════════════════════════════════════════════════ -->
+<div class="screen active" id="welcome">
+  <div class="welcome-wrap fade-up">
+    <div class="welcome-badge">Assessment 1 of 4 · Written Knowledge Test</div>
+    <h1 class="welcome-title">
+      Clinical<br>
+      <span class="gold">Hypnosis</span><br>
+      <span class="teal">Assessment</span>
+    </h1>
+    <p class="welcome-sub">Psychoremedy Certification Programme · Final Examination</p>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="num">20</span>
+        <span class="lbl">Questions</span>
+      </div>
+      <div class="stat-pill gold-stat">
+        <span class="num">45</span>
+        <span class="lbl">Minutes</span>
+      </div>
+      <div class="stat-pill">
+        <span class="num">25</span>
+        <span class="lbl">Total Marks</span>
+      </div>
+      <div class="stat-pill green-stat">
+        <span class="num">70%</span>
+        <span class="lbl">Pass Mark</span>
+      </div>
+    </div>
+
+    <div class="student-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="studentName" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Number</label>
+          <input type="tel" id="studentPhone" placeholder="+92 or 03...">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>City / Country</label>
+          <input type="text" id="studentCity" placeholder="e.g. Karachi, Pakistan">
+        </div>
+        <div class="form-group">
+          <label>Cohort / Batch</label>
+          <input type="text" id="studentBatch" placeholder="e.g. Batch 1 · 2025">
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-box">
+      <h3>📋 Before You Begin</h3>
+      <ul>
+        <li>This test contains 15 multiple choice questions (1 mark each) and 5 short answer questions (2 marks each)</li>
+        <li>Total marks available: 25 — Passing mark: 18 out of 25 (70%)</li>
+        <li>You have exactly 45 minutes — the timer begins when you press Start</li>
+        <li>Multiple choice: select one option only — you may change your answer before submitting</li>
+        <li>Short answer: write clearly — your answers will be reviewed by Prof. Osama Raza</li>
+        <li>Do not share these questions with other students</li>
+        <li>One retake is permitted after a minimum of 7 days if you do not pass</li>
+      </ul>
+    </div>
+
+    <button class="btn-gold" onclick="startTest()">
+      Begin Assessment ›
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 2 — QUIZ
+══════════════════════════════════════════════════ -->
+<div class="screen" id="quiz">
+  <div class="quiz-wrap">
+    <div class="progress-row">
+      <span class="progress-label" id="progressLabel">Question 1 of 20</span>
+      <span class="progress-label" id="progressMarks">0 / 25 marks</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:5%"></div>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="quiz-nav">
+      <button class="btn-outline" onclick="prevQ()" id="btnPrev">← Previous</button>
+      <span class="q-counter" id="qCounter">1 / 20</span>
+      <button class="btn-primary" onclick="nextQ()" id="btnNext">Next →</button>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn-gold hidden" onclick="confirmSubmit()" id="btnSubmit">Submit Test ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 3 — RESULT
+══════════════════════════════════════════════════ -->
+<div class="screen" id="result">
+  <div class="result-wrap fade-up">
+    <div id="resultBadge" class="result-badge"></div>
+    <h2 class="result-title" id="resultTitle"></h2>
+    <p class="result-msg" id="resultMsg"></p>
+
+    <div class="score-ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+        <circle cx="80" cy="80" r="68" fill="none" id="scoreArc"
+          stroke="#C9A84C" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="427" stroke-dashoffset="427"/>
+      </svg>
+      <div class="score-center">
+        <div class="score-pct gold" id="scorePct">0%</div>
+        <div class="score-lbl">SCORE</div>
+      </div>
+    </div>
+
+    <div class="breakdown-grid">
+      <div class="bk-card">
+        <span class="bv" id="bkMcq" style="color:var(--teallt)">0/15</span>
+        <span class="bl">MCQ Marks</span>
+      </div>
+      <div class="bk-card">
+        <span class="bv" id="bkSa" style="color:var(--gold)">Pending</span>
+        <span class="bl">Short Answer</span>
+      </div>
+      <div class="bk-card">
+        <span class="bv" id="bkTotal" style="color:var(--white)">—/25</span>
+        <span class="bl">Total (MCQ)</span>
+      </div>
+    </div>
+
+    <button class="review-toggle" onclick="toggleReview()">View Answer Review ↓</button>
+
+    <div class="review-section" id="reviewSection"></div>
+
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn-gold" onclick="showCertificate()" id="certBtn">
+        View Certificate ›
+      </button>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE -->
+  <div class="cert-wrap hidden" id="certificateSection">
+    <div class="certificate" id="certContent">
+      <div class="cert-top">
+        <div>
+          <div class="ctitle">PSYCHOREMEDY</div>
+          <div class="csub">Pakistan's Most Trusted Mental Health Platform</div>
+        </div>
+        <div class="cert-seal">PSYCHO<br>REMEDY<br>CERT</div>
+      </div>
+      <div class="cert-gold-bar"></div>
+      <div class="cert-body">
+        <div class="cert-logo">PSYCHOREMEDY</div>
+        <div class="cert-org">Clinical Hypnotherapy Certification Programme · psychoremedy.com</div>
+        <div style="width:60%;height:1px;background:#C9A84C;margin:0 auto 16px;opacity:0.5;"></div>
+        <div class="cert-certifies">This certifies that</div>
+        <div class="cert-name" id="certName">Student Name</div>
+        <div class="cert-desc">has successfully completed the written knowledge assessment of the</div>
+        <div class="cert-course">Clinical Hypnosis Course</div>
+        <div class="cert-details">12 Classes · 6 Weeks · Assessment 1 of 4 · Written Knowledge Test</div>
+        <div class="cert-level" id="certLevel">PASS</div>
+        <div class="cert-score-line" id="certScore">Score: — / 25 MCQ Marks</div>
+        <div class="cert-sig-row">
+          <div class="cert-sig">
+            <div class="cert-sig-line"></div>
+            <div class="cert-sig-name">Prof. Osama Raza</div>
+            <div class="cert-sig-title">Founder & CEO, Psychoremedy</div>
+            <div class="cert-sig-title">APA Member · GMHAN Regional President (WHO)</div>
+          </div>
+          <div class="cert-sig">
+            <div class="cert-sig-line" id="certDateLine"></div>
+            <div class="cert-sig-name" id="certDate"></div>
+            <div class="cert-sig-title">Date of Assessment</div>
+          </div>
+        </div>
+        <div style="font-size:9px;color:#94A3B8;">Short answer questions (10 marks) reviewed separately by Prof. Osama Raza</div>
+      </div>
+      <div class="cert-footer">
+        <span>© 2025 Psychoremedy Ltd. All rights reserved.</span>
+        <span>Assessment 1 of 4 — Written Knowledge Test</span>
+        <span id="certRef">REF: PR-HYP-</span>
+      </div>
+    </div>
+
+    <div class="print-bar">
+      <button class="btn-gold" onclick="window.print()">🖨 Print Certificate</button>
+      <button class="btn-outline" onclick="shareResult()">📤 Share Result</button>
+      <button class="btn-outline" onclick="location.reload()">↩ Retake (after 7 days)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// QUESTION BANK
+// ══════════════════════════════════════════════════
+const QUESTIONS = [
+  // ── SECTION A: MCQ (Q1-Q15, 1 mark each) ──
+  {
+    id: 1, type: 'mcq', marks: 1,
+    text: "Which of the following BEST describes the clinical definition of hypnosis?",
+    options: [
+      "A state of unconsciousness in which the patient cannot hear or respond to the therapist",
+      "A focused, altered state of consciousness characterised by heightened subconscious receptivity to therapeutic suggestion",
+      "A form of deep sleep that bypasses the patient's critical thinking entirely",
+      "A performance technique used to make people follow commands against their will"
+    ],
+    correct: 1
+  },
+  {
+    id: 2, type: 'mcq', marks: 1,
+    text: "What did the 1784 Royal Commission (including Benjamin Franklin) conclude about Franz Anton Mesmer's results?",
+    options: [
+      "Animal magnetism was scientifically confirmed as a real physical force",
+      "The healing produced was entirely fraudulent with no genuine therapeutic effect",
+      "The healing occurred but was produced by imagination — not by magnetic fluid",
+      "Hypnosis was too dangerous for medical use and should be permanently banned"
+    ],
+    correct: 2
+  },
+  {
+    id: 3, type: 'mcq', marks: 1,
+    text: "A patient in deep therapeutic trance — at somnambulistic depth — is most likely operating in which brainwave frequency range?",
+    options: [
+      "Beta waves (13–30 Hz) — active waking consciousness",
+      "Alpha waves (8–12 Hz) — relaxed alertness",
+      "Theta waves (4–8 Hz) — deep trance and subconscious access",
+      "Delta waves (0.5–4 Hz) — deep dreamless sleep"
+    ],
+    correct: 2
+  },
+  {
+    id: 4, type: 'mcq', marks: 1,
+    text: "Which single factor has been shown to have the GREATEST influence on a patient's hypnotic responsiveness?",
+    options: [
+      "The intelligence level of the patient",
+      "The specific induction script chosen by the therapist",
+      "The quality of the therapeutic rapport and trust relationship",
+      "The age of the patient at the time of treatment"
+    ],
+    correct: 2
+  },
+  {
+    id: 5, type: 'mcq', marks: 1,
+    text: "Why do affirmations often fail to produce lasting behavioural change?",
+    options: [
+      "They are not repeated often enough to reach the subconscious mind",
+      "The conscious mind's Critical Factor rejects ideas that conflict with existing subconscious beliefs",
+      "The subconscious mind does not process spoken or written language in any form",
+      "Affirmations only work when delivered during formal hypnotic trance states"
+    ],
+    correct: 1
+  },
+  {
+    id: 6, type: 'mcq', marks: 1,
+    text: "In the Elman Induction, what is the primary clinical purpose of the arm drop technique?",
+    options: [
+      "To test whether the patient is paying attention to the therapist's instructions",
+      "To confirm light Alpha-level trance has been achieved",
+      "To produce and confirm somnambulistic depth through complete physical limpness of the arm",
+      "To install a physical post-hypnotic anchor linked to the relaxation response"
+    ],
+    correct: 2
+  },
+  {
+    id: 7, type: 'mcq', marks: 1,
+    text: "Which suggestion script is correctly written using ALL five rules of powerful suggestion?",
+    options: [
+      "\"You will not feel anxious when speaking in front of groups.\"",
+      "\"In the future, you might try to feel more confident.\"",
+      "\"You are calm, grounded, and fully present — your voice is clear and strong right now.\"",
+      "\"Eventually your confidence will grow and anxiety will decrease over time.\""
+    ],
+    correct: 2
+  },
+  {
+    id: 8, type: 'mcq', marks: 1,
+    text: "A patient with a severe dog phobia is guided in trance to imagine being in a room with a dog. They immediately show intense distress. What most likely went wrong?",
+    options: [
+      "The therapist chose the wrong induction technique for this patient type",
+      "The therapist placed the patient in the Participant position rather than the Observer position",
+      "The therapist moved too slowly through the anxiety hierarchy steps",
+      "The therapist failed to obtain informed consent before commencing the session"
+    ],
+    correct: 1
+  },
+  {
+    id: 9, type: 'mcq', marks: 1,
+    text: "Which of these is a LEADING question that must NEVER be used during age regression?",
+    options: [
+      "\"What do you see?\"",
+      "\"How old are you in this memory?\"",
+      "\"Did someone in your family hurt you?\"",
+      "\"What is happening on the screen?\""
+    ],
+    correct: 2
+  },
+  {
+    id: 10, type: 'mcq', marks: 1,
+    text: "According to clinical ethics, why should a hypnotherapist never treat their own friends or family members?",
+    options: [
+      "It is illegal under Pakistani law to treat family members professionally",
+      "Dual relationships compromise the therapist's objectivity and remove the professional boundaries that protect the patient",
+      "Friends and family members are always too resistant to hypnosis for effective treatment",
+      "The informed consent process cannot be properly completed with people you already know"
+    ],
+    correct: 1
+  },
+  {
+    id: 11, type: 'mcq', marks: 1,
+    text: "A patient asks during the pre-talk: \"Will I be able to remember what happens during the session?\" What is the correct clinical response?",
+    options: [
+      "Tell them they will remember nothing — this builds expectation of deep trance",
+      "Explain that most patients remember the session fully, as hypnosis is not sleep and awareness is maintained throughout",
+      "Explain that memory of the session is blocked by the therapist for therapeutic reasons",
+      "Tell them it depends entirely on their individual level of suggestibility"
+    ],
+    correct: 1
+  },
+  {
+    id: 12, type: 'mcq', marks: 1,
+    text: "What is the primary neurological mechanism by which Fractionation deepens trance?",
+    options: [
+      "It overloads the conscious mind with counting tasks, completely bypassing the Critical Factor",
+      "Each cycle of trance-emergence-retrance conditions the nervous system to achieve progressively greater depth",
+      "It relaxes each major muscle group progressively from the head to the feet",
+      "It uses specific eye movements to access deeper levels of subconscious material"
+    ],
+    correct: 1
+  },
+  {
+    id: 13, type: 'mcq', marks: 1,
+    text: "A patient with insomnia says they try very hard to sleep every night but cannot. According to Paradoxical Intention, what instruction should you give?",
+    options: [
+      "Try even harder to sleep — the effort will eventually overcome the resistance",
+      "Count backwards from 1000 every night until sleep arrives naturally",
+      "Tonight your task is NOT to sleep — simply lie still and rest — nothing more",
+      "Avoid going to bed until completely exhausted — sleep deprivation will reset the pattern"
+    ],
+    correct: 2
+  },
+  {
+    id: 14, type: 'mcq', marks: 1,
+    text: "In Parts Therapy, what is the MOST important principle that distinguishes it from simply trying to eliminate unwanted behaviour?",
+    options: [
+      "Every part, however self-defeating its behaviour appears, is operating from a genuine positive protective intention",
+      "Parts therapy always requires deeper trance than any other therapeutic technique available",
+      "The therapist must identify and name the part before the patient enters the hypnotic trance state",
+      "Parts therapy can only be used after age regression has identified the origin of the behaviour"
+    ],
+    correct: 0
+  },
+  {
+    id: 15, type: 'mcq', marks: 1,
+    text: "Which brainwave state is most associated with ordinary analytical waking consciousness and full Critical Factor engagement?",
+    options: [
+      "Delta waves (0.5–4 Hz)",
+      "Theta waves (4–8 Hz)",
+      "Alpha waves (8–12 Hz)",
+      "Beta waves (13–30 Hz)"
+    ],
+    correct: 3
+  },
+
+  // ── SECTION B: SHORT ANSWER (Q16-Q20, 2 marks each) ──
+  {
+    id: 16, type: 'short', marks: 2,
+    text: "A 5-year-old child is told by a trusted adult: 'You are not clever enough.' A 35-year-old professional is told the same thing by a colleague. Explain the likely difference in how each person processes and stores this message, and what this tells us about the origin of limiting beliefs.",
+    guidance: "Assessor: Award 1 mark for correctly explaining the child lacks a Critical Factor (direct subconscious encoding). Award 1 mark for explaining the adult's Critical Factor evaluates and may reject the statement. Full marks require connecting this to why childhood experiences form lasting subconscious beliefs."
+  },
+  {
+    id: 17, type: 'short', marks: 2,
+    text: "Write a complete post-hypnotic suggestion for a patient who wants to stop smoking. Include: a specific trigger condition, a positive desired response, and a timeframe. Apply all five rules of powerful suggestion clearly.",
+    guidance: "Assessor: Award 1 mark for including all three structural elements (trigger, response, timeframe). Award 1 mark for clearly applying the 5 rules: positive language, present tense, sensory language, patient's own words concept, permission language. Deduct if negation is used ('will not smoke')."
+  },
+  {
+    id: 18, type: 'short', marks: 2,
+    text: "During age regression, a patient suddenly begins crying intensely and their breathing becomes rapid. Define what is happening clinically, name the condition, and write the exact words you would say to manage this situation safely.",
+    guidance: "Assessor: Award 1 mark for correctly identifying ABREACTION and defining it as an intense emotional response to significant subconscious material — normal and often therapeutic. Award 1 mark for a management script that includes: calm reassurance of safety, permission for the feeling, option to use return keyword. Deduct if student tells patient to stop feeling or shows panic."
+  },
+  {
+    id: 19, type: 'short', marks: 2,
+    text: "Explain the psychological and neurological mechanism that causes insomnia in most non-clinical cases. The term 'hyperarousal' must appear in your answer.",
+    guidance: "Assessor: Award 1 mark for correctly using 'hyperarousal' — the brain remaining in an alert state when sleep is sought. Award 1 mark for explaining the feedback loop — trying to sleep creates anxiety about sleep which creates arousal which prevents sleep. Bonus if student mentions Paradoxical Intention as the clinical response."
+  },
+  {
+    id: 20, type: 'short', marks: 2,
+    text: "Your closest friend calls and asks you to provide hypnotherapy for their severe anxiety. Explain your decision and the full clinical and ethical reasoning behind it.",
+    guidance: "Assessor: Award 1 mark for correctly declining due to dual relationship. Award 1 mark for clearly explaining: compromised objectivity, the vulnerability of the trance state, and that the boundary exists to protect the patient not the therapist. Full marks require the student to offer to refer the friend to a qualified colleague."
+  }
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let currentQ = 0;
+let answers  = {};  // { qIndex: selectedOption or text }
+let timerInterval = null;
+let secondsLeft   = 45 * 60;
+let studentData   = {};
+let testSubmitted = false;
+
+// ══════════════════════════════════════════════════
+// WELCOME → START
+// ══════════════════════════════════════════════════
+function startTest() {
+  const name  = document.getElementById('studentName').value.trim();
+  const phone = document.getElementById('studentPhone').value.trim();
+  const city  = document.getElementById('studentCity').value.trim();
+  const batch = document.getElementById('studentBatch').value.trim();
+
+  if (!name) { alert('Please enter your full name before beginning.'); return; }
+
+  studentData = { name, phone, city, batch };
+
+  document.getElementById('welcome').classList.remove('active');
+  document.getElementById('quiz').classList.add('active');
+  document.getElementById('timerBox').classList.remove('hidden');
+
+  renderQuestion(0);
+  startTimer();
+}
+
+// ══════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════
+function startTimer() {
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    document.getElementById('timerVal').textContent =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+    if (secondsLeft <= 300) {
+      document.getElementById('timerBox').classList.add('urgent');
+    }
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      submitTest(true);
+    }
+  }, 1000);
+}
+
+// ══════════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════════
+function renderQuestion(idx) {
+  currentQ = idx;
+  const q   = QUESTIONS[idx];
+  const con = document.getElementById('questionsContainer');
+
+  // Progress
+  const pct = ((idx + 1) / QUESTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+  document.getElementById('qCounter').textContent = `${idx + 1} / ${QUESTIONS.length}`;
+
+  // Section divider
+  let dividerHTML = '';
+  if (idx === 0)  dividerHTML = `<div class="section-divider"><div class="sdline"></div><div class="sdlabel">Section A — Multiple Choice · 1 mark each</div><div class="sdline"></div></div>`;
+  if (idx === 15) dividerHTML = `<div class="section-divider"><div class="sdline"></div><div class="sdlabel">Section B — Short Answer · 2 marks each</div><div class="sdline"></div></div>`;
+
+  let bodyHTML = '';
+  if (q.type === 'mcq') {
+    const opts = q.options.map((opt, oi) => {
+      let cls = 'opt-btn';
+      if (answers[idx] === oi) cls += ' selected';
+      const disabled = testSubmitted ? 'disabled' : '';
+      return `<button class="${cls}" onclick="selectMcq(${idx}, ${oi})" ${disabled}>
+        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+        <span>${opt}</span>
+      </button>`;
+    }).join('');
+    bodyHTML = `<div class="options-grid">${opts}</div>`;
+  } else {
+    const val = answers[idx] || '';
+    bodyHTML = `
+      <div class="marks-badge">2 marks · Reviewed by Prof. Osama Raza</div>
+      <div class="short-ans-wrap">
+        <textarea placeholder="Write your answer here — be as detailed and clinical as you can..."
+          oninput="saveShort(${idx}, this.value)">${val}</textarea>
+      </div>`;
+  }
+
+  con.innerHTML = `${dividerHTML}
+    <div class="q-card ${answers[idx] !== undefined ? 'answered' : ''} fade-up">
+      <div class="q-header">
+        <span class="q-badge ${q.type === 'short' ? 'short' : ''}">
+          Q${q.id} · ${q.type === 'mcq' ? '1 mark' : '2 marks'}
+        </span>
+        <div class="q-text">${q.text}</div>
+      </div>
+      ${bodyHTML}
+    </div>`;
+
+  // Nav buttons
+  document.getElementById('btnPrev').style.opacity = idx === 0 ? '0.3' : '1';
+  document.getElementById('btnPrev').disabled = idx === 0;
+
+  const isLast = idx === QUESTIONS.length - 1;
+  document.getElementById('btnNext').classList.toggle('hidden', isLast);
+  document.getElementById('btnSubmit').classList.toggle('hidden', !isLast);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectMcq(qIdx, optIdx) {
+  if (testSubmitted) return;
+  answers[qIdx] = optIdx;
+  renderQuestion(qIdx);
+  updateMarksDisplay();
+}
+
+function saveShort(qIdx, val) {
+  answers[qIdx] = val;
+}
+
+function updateMarksDisplay() {
+  let mcqMarks = 0;
+  for (let i = 0; i < 15; i++) {
+    if (answers[i] !== undefined && answers[i] === QUESTIONS[i].correct) mcqMarks++;
+  }
+  document.getElementById('progressMarks').textContent = `${mcqMarks} / 15 MCQ marks`;
+}
+
+function nextQ() { if (currentQ < QUESTIONS.length - 1) renderQuestion(currentQ + 1); }
+function prevQ() { if (currentQ > 0) renderQuestion(currentQ - 1); }
+
+// ══════════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════════
+function confirmSubmit() {
+  const answered = Object.keys(answers).length;
+  const total    = QUESTIONS.length;
+  const unanswered = total - answered;
+
+  let msg = `You have answered ${answered} of ${total} questions.`;
+  if (unanswered > 0) msg += `\n\n⚠️ You have ${unanswered} unanswered question(s). Are you sure you want to submit?`;
+  else msg += '\n\nAre you ready to submit your test?';
+
+  if (confirm(msg)) submitTest(false);
+}
+
+function submitTest(timeout) {
+  clearInterval(timerInterval);
+  testSubmitted = true;
+  if (timeout) alert('⏱ Time is up! Your test has been automatically submitted.');
+  showResult();
+}
+
+// ══════════════════════════════════════════════════
+// RESULT
+// ══════════════════════════════════════════════════
+function showResult() {
+  // Calculate MCQ score
+  let mcqScore = 0;
+  for (let i = 0; i < 15; i++) {
+    if (answers[i] !== undefined && answers[i] === QUESTIONS[i].correct) mcqScore++;
+  }
+  const totalMcq    = mcqScore; // out of 15
+  const mcqPct      = Math.round((mcqScore / 15) * 100);
+  const grandTotal  = mcqScore; // Short answer pending review — counted separately
+  const passMark    = 18; // out of 25
+  const passMarkMcq = 13; // 70% of 15 MCQ marks
+
+  // Determine result level (MCQ portion only — full result after SA review)
+  let level, badgeCls, titleText, msgText, arcColor;
+  if (mcqScore >= 14) {
+    level = 'DISTINCTION POTENTIAL'; badgeCls = 'result-dist'; arcColor = '#C9A84C';
+    titleText = 'Outstanding Performance';
+    msgText = `You scored ${mcqScore}/15 on multiple choice — exceptional work. Your short answer responses will be reviewed by Prof. Osama Raza within 7 days to confirm your final grade.`;
+  } else if (mcqScore >= 12) {
+    level = 'MERIT POTENTIAL'; badgeCls = 'result-merit'; arcColor = '#006D77';
+    titleText = 'Strong Performance';
+    msgText = `You scored ${mcqScore}/15 on multiple choice — excellent work. Your short answer responses will be reviewed by Prof. Osama Raza within 7 days to confirm your final grade.`;
+  } else if (mcqScore >= 10) {
+    level = 'PASS POTENTIAL'; badgeCls = 'result-pass'; arcColor = '#007A5E';
+    titleText = 'Good Performance';
+    msgText = `You scored ${mcqScore}/15 on multiple choice. Your short answer responses (10 marks) will be reviewed by Prof. Osama Raza — these marks may confirm your pass. Expect feedback within 7 days.`;
+  } else {
+    level = 'RETAKE ADVISED'; badgeCls = 'result-fail'; arcColor = '#C0392B';
+    titleText = 'More Preparation Needed';
+    msgText = `You scored ${mcqScore}/15 on multiple choice. The pass mark is 18/25 total. Review Chapters 1–12 carefully and your short answer marks will still be added. If needed, you may retake after 7 days.`;
+  }
+
+  // Animate arc
+  const circumference = 427;
+  const arcPct = mcqScore / 15;
+  const offset = circumference - (circumference * arcPct);
+
+  // Show result screen
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('result').classList.add('active');
+
+  document.getElementById('resultBadge').className = `result-badge ${badgeCls}`;
+  document.getElementById('resultBadge').innerHTML = `<span>●</span>${level}`;
+  document.getElementById('resultTitle').textContent = titleText;
+  document.getElementById('resultMsg').textContent = msgText;
+  document.getElementById('scorePct').textContent = mcqPct + '%';
+  document.getElementById('scorePct').style.color = arcColor;
+  document.getElementById('bkMcq').textContent   = `${mcqScore}/15`;
+  document.getElementById('bkSa').textContent    = 'Pending';
+  document.getElementById('bkTotal').textContent  = `${mcqScore}/15 MCQ`;
+
+  setTimeout(() => {
+    document.getElementById('scoreArc').style.stroke = arcColor;
+    document.getElementById('scoreArc').style.strokeDashoffset = offset;
+    document.getElementById('scoreArc').style.transition = 'stroke-dashoffset 1.5s ease';
+  }, 200);
+
+  // Build review
+  buildReview(mcqScore);
+
+  // Set cert data
+  document.getElementById('certName').textContent  = studentData.name;
+  document.getElementById('certLevel').textContent  = level;
+  document.getElementById('certScore').textContent  = `MCQ Score: ${mcqScore}/15 (${mcqPct}%) · Short Answer: Pending Review`;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', {day:'2-digit', month:'long', year:'numeric'});
+  document.getElementById('certDate').textContent   = dateStr;
+  document.getElementById('certDateLine').style.borderBottom = '1px solid #0D1B2A';
+  document.getElementById('certRef').textContent    = `REF: PR-HYP-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${Math.floor(Math.random()*9000+1000)}`;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildReview(mcqScore) {
+  const sec = document.getElementById('reviewSection');
+  let html  = '';
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const q = QUESTIONS[i];
+    if (q.type === 'mcq') {
+      const chosen   = answers[i];
+      const isRight  = chosen === q.correct;
+      const cls      = isRight ? 'ri-correct' : 'ri-wrong';
+      const chosenTxt = chosen !== undefined ? q.options[chosen] : '(not answered)';
+      const correctTxt = q.options[q.correct];
+      html += `<div class="review-item ${cls}">
+        <div class="review-q">Q${i+1}. ${q.text.substring(0,80)}...</div>
+        <div class="review-a">
+          ${isRight
+            ? `<span class="ca">✓ Correct: ${chosenTxt}</span>`
+            : `<span class="wa">${chosenTxt || '(unanswered)'}</span> <span class="ca"> → ${correctTxt}</span>`}
+        </div>
+      </div>`;
+    } else {
+      const ans = answers[i] || '(not answered)';
+      html += `<div class="review-item ri-short">
+        <div class="review-q">Q${i+1}. ${q.text.substring(0,80)}... <span style="color:var(--gold);font-size:10px;">(Pending Review)</span></div>
+        <div class="review-a" style="color:var(--lgray);font-size:11px;margin-top:4px;">${ans.substring(0,200)}${ans.length > 200 ? '...' : ''}</div>
+      </div>`;
+    }
+  }
+  sec.innerHTML = html;
+}
+
+function toggleReview() {
+  const sec = document.getElementById('reviewSection');
+  sec.classList.toggle('open');
+  document.querySelector('.review-toggle').textContent =
+    sec.classList.contains('open') ? 'Hide Answer Review ↑' : 'View Answer Review ↓';
+}
+
+function showCertificate() {
+  document.getElementById('certificateSection').classList.remove('hidden');
+  document.getElementById('certBtn').classList.add('hidden');
+  document.getElementById('certificateSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function shareResult() {
+  const name   = studentData.name;
+  const score  = document.getElementById('bkMcq').textContent;
+  const level  = document.getElementById('resultBadge').textContent.trim();
+  const msg    = `I just completed the Psychoremedy Clinical Hypnosis Assessment!\n\n👤 ${name}\n📊 MCQ Score: ${score}\n🏆 ${level}\n\nShort answers pending review by Prof. Osama Raza.\n\n🔗 Psychoremedy Clinical Hypnotherapy Certification\npsychoremedy.com | WhatsApp: 0301 9564075`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Psychoremedy Assessment Result', text: msg });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(msg).then(() => alert('Result copied to clipboard! Paste in WhatsApp to share.'));
+  } else {
+    alert(msg);
+  }
+}
+</script>
+
+</body>
+</html>
